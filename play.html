@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tetris Game API Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+            align-items: start;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .game-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            width: 100%;
+        }
+
+        .game-frame-container {
+            position: relative;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #gameFrame {
+            width: 100%;
+            min-height: 400px;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            display: block;
+        }
+
+        .control-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .panel {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .panel h2 {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            color: #00d4ff;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #aaa;
+            font-size: 0.9em;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            font-size: 1em;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,212,255,0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,255,136,0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffaa00, #cc8800);
+            color: #000;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4466, #cc3355);
+            color: #fff;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #7b2cbf, #5a1f8f);
+            color: #fff;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .console {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.85em;
+        }
+
+        .console-line {
+            margin-bottom: 5px;
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .console-line.log {
+            background: rgba(0,212,255,0.1);
+            color: #00d4ff;
+        }
+
+        .console-line.success {
+            background: rgba(0,255,136,0.1);
+            color: #00ff88;
+        }
+
+        .console-line.error {
+            background: rgba(255,68,102,0.1);
+            color: #ff4466;
+        }
+
+        .console-line.info {
+            background: rgba(123,44,191,0.1);
+            color: #b088d4;
+        }
+
+        .state-display {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.85em;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .state-display pre {
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .quick-actions .btn {
+            padding: 10px;
+            font-size: 0.85em;
+        }
+
+        .captcha-section {
+            display: none;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .captcha-section.active {
+            display: block;
+        }
+
+        .captcha-section h3 {
+            color: #ffaa00;
+            margin-bottom: 15px;
+        }
+
+        .captcha-image {
+            display: block;
+            max-width: 200px;
+            margin: 15px auto;
+            border: 2px solid #ffaa00;
+            border-radius: 8px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: rgba(0,212,255,0.2);
+            color: #00d4ff;
+        }
+
+        .tab:hover {
+            color: #fff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .doc-section {
+            margin-bottom: 20px;
+        }
+
+        .doc-section h3 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .doc-section p {
+            color: #aaa;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .code-block {
+            background: #0d1117;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.85em;
+            overflow-x: auto;
+            color: #c9d1d9;
+            margin: 10px 0;
+        }
+
+        .api-list {
+            list-style: none;
+        }
+
+        .api-list li {
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border-left: 3px solid #00d4ff;
+        }
+
+        .api-list li strong {
+            color: #00d4ff;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-indicator.connected {
+            background: #00ff88;
+            box-shadow: 0 0 10px #00ff88;
+        }
+
+        .status-indicator.disconnected {
+            background: #ff4466;
+            box-shadow: 0 0 10px #ff4466;
+        }
+
+        .keyboard-hint {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .keyboard-hint span {
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .keyboard-hint kbd {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 5px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                max-width: 800px;
+            }
+
+            .control-section {
+                position: relative;
+                top: 0;
+            }
+
+            #gameFrame {
+                max-width: 600px;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Tetris Game</h1>
+
+        <div class="main-content">
+            <div class="game-section">
+                <div class="game-frame-container">
+                    <iframe id="gameFrame" src="http://47.97.175.170:3000/game.html"></iframe>
+                </div>
+
+                <!-- CAPTCHA Section -->
+                <div class="captcha-section" id="captchaSection">
+                    <h3>⚠️ 人机验证</h3>
+                    <p>请输入图片中的验证码以继续游戏</p>
+                    <img id="captchaImage" class="captcha-image" src="" alt="验证码">
+                    <div class="form-group">
+                        <input type="text" id="captchaInput" maxlength="4" placeholder="输入验证码">
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn btn-warning" onclick="submitCaptcha()">提交验证</button>
+                        <button class="btn btn-info" onclick="refreshCaptcha()">刷新验证码</button>
+                    </div>
+                    <p id="captchaError" style="color: #ff4466; margin-top: 10px;"></p>
+                </div>
+            </div>
+
+            <!-- Control Section -->
+            <div class="control-section">
+                <div class="panel">
+                    <h2>游戏控制</h2>
+                    <div class="quick-actions">
+                        <button class="btn btn-primary" onclick="moveLeft()">← 左移</button>
+                        <button class="btn btn-primary" onclick="moveRight()">右移 →</button>
+                        <button class="btn btn-primary" onclick="moveDown()">↓ 下落</button>
+                        <button class="btn btn-warning" onclick="hardDrop()">落到底</button>
+                        <button class="btn btn-info" onclick="rotate()">↻ 旋转</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>调试工具</h2>
+                    <div style="margin-bottom: 10px; padding: 8px; background: rgba(0,212,255,0.1); border-radius: 6px; font-size: 0.8em; color: #aaa;">
+                        <div style="color: #00d4ff; font-weight: bold; margin-bottom: 4px;">📋 getGameState() API：</div>
+                        <div>• 获取完整游戏状态（含棋盘数据）</div>
+                        <div>• board[y][x] = 0（空格）或 1（已占用）</div>
+                        <div>• 包含分数、等级、当前/下一方块等</div>
+                        <div>• 触发验证码时包含 captchaDataUri（data URI 格式）</div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <button class="btn btn-info" onclick="debugGetGameState()">获取游戏状态</button>
+                    </div>
+                    
+                    <!-- Captcha Verification Section -->
+                    <div id="debugCaptchaSection" style="display: none; margin-top: 15px; padding: 12px; background: rgba(255,170,0,0.1); border: 1px solid rgba(255,170,0,0.3); border-radius: 8px;">
+                        <div style="color: #ffaa00; font-weight: bold; margin-bottom: 8px;">🔐 验证码验证</div>
+                        <div style="margin-bottom: 8px;">
+                            <input type="text" id="debugCaptchaInput" maxlength="4" placeholder="输入4位验证码" style="width: 100%; padding: 8px; border: 1px solid rgba(255,170,0,0.5); border-radius: 6px; background: rgba(0,0,0,0.3); color: #fff; font-size: 1em;">
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn btn-warning" onclick="debugSubmitCaptcha()" style="flex: 1;">提交验证码</button>
+                            <button class="btn btn-info" onclick="debugRefreshCaptcha()" style="flex: 1;">刷新</button>
+                        </div>
+                        <div id="debugCaptchaError" style="color: #ff4466; margin-top: 8px; font-size: 0.85em;"></div>
+                    </div>
+
+                    <div id="debugOutput" style="margin-top: 15px; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 12px; max-height: 400px; overflow-y: auto; font-family: monospace; font-size: 0.8em; color: #aaa; display: none;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span style="color: #00d4ff; font-weight: bold;">调试输出：</span>
+                            <button onclick="clearDebugOutput()" style="background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #888; padding: 2px 8px; border-radius: 4px; cursor: pointer; font-size: 0.75em;">清空</button>
+                        </div>
+                        <pre id="debugContent" style="white-space: pre-wrap; word-break: break-all; margin: 0;"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="http://47.97.175.170:3000/tetris-sdk.js"></script>
+    <script>
+        // Global variables
+        let tetris = null;
+        let currentCaptchaId = null;
+        let isSdkReady = false;
+
+        // Console logging
+        function log(message, type = 'log') {
+            console.log(`[${type}] ${message}`);
+        }
+
+        // 动态调整 iframe 高度
+        let lastIframeHeight = 0;
+        let isCrossDomain = false;
+        
+        function adjustIframeHeight(silent = false) {
+            const iframe = document.getElementById('gameFrame');
+            if (!iframe) return;
+
+            try {
+                // 尝试直接访问 iframe 内容（同域情况）
+                const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+                if (iframeDocument && iframeDocument.body) {
+                    const contentHeight = Math.max(
+                        iframeDocument.body.scrollHeight,
+                        iframeDocument.body.offsetHeight,
+                        iframeDocument.documentElement.scrollHeight,
+                        iframeDocument.documentElement.offsetHeight
+                    );
+                    
+                    if (contentHeight > 0 && contentHeight !== lastIframeHeight) {
+                        iframe.style.height = contentHeight + 'px';
+                        lastIframeHeight = contentHeight;
+                        if (!silent) {
+                            log(`iframe 高度已调整为: ${contentHeight}px`, 'info');
+                        }
+                    }
+                    isCrossDomain = false;
+                }
+            } catch (e) {
+                // 跨域情况下无法直接访问，依赖消息通信
+                if (!isCrossDomain) {
+                    console.log('检测到跨域 iframe，将通过 postMessage 通信获取高度');
+                    isCrossDomain = true;
+                    // 向 iframe 请求高度信息
+                    iframe.contentWindow.postMessage({ type: 'requestHeight' }, '*');
+                }
+            }
+        }
+
+        // 设置 iframe 高度监听
+        function setupIframeHeightListener() {
+            const iframe = document.getElementById('gameFrame');
+            if (!iframe) return;
+
+            // iframe 加载完成后调整高度
+            iframe.addEventListener('load', () => {
+                log('iframe 内容已加载', 'info');
+                adjustIframeHeight();
+
+                try {
+                    // 尝试在 iframe 内容上设置 ResizeObserver（同域情况）
+                    const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+                    if (iframeDocument && iframeDocument.body) {
+                        const resizeObserver = new ResizeObserver(() => {
+                            adjustIframeHeight();
+                        });
+                        resizeObserver.observe(iframeDocument.body);
+                        resizeObserver.observe(iframeDocument.documentElement);
+                        
+                        // 监听 DOM 变化
+                        const mutationObserver = new MutationObserver(() => {
+                            adjustIframeHeight();
+                        });
+                        mutationObserver.observe(iframeDocument.body, {
+                            childList: true,
+                            subtree: true,
+                            attributes: true,
+                            attributeFilter: ['style', 'class']
+                        });
+                        
+                        log('iframe 内容变化监听已设置', 'success');
+                    }
+                } catch (e) {
+                    // 跨域情况，通过消息通信处理
+                    console.log('跨域环境，等待 postMessage');
+                }
+            });
+
+            // 监听来自 iframe 的消息（跨域情况）
+            window.addEventListener('message', (event) => {
+                const iframe = document.getElementById('gameFrame');
+                if (!iframe) return;
+                
+                // 可以添加来源验证
+                if (event.data && event.data.type === 'iframeResize') {
+                    const height = event.data.height;
+                    if (height && height > 0 && height !== lastIframeHeight) {
+                        iframe.style.height = height + 'px';
+                        lastIframeHeight = height;
+                        log(`iframe 高度已调整为: ${height}px (通过消息)`, 'info');
+                    }
+                }
+            });
+
+            // 定期检查高度变化（备用方案，使用静默模式）
+            setInterval(() => {
+                adjustIframeHeight(true);
+            }, 1000);
+            
+            // 如果是跨域，定期请求高度
+            setInterval(() => {
+                if (isCrossDomain && iframe.contentWindow) {
+                    iframe.contentWindow.postMessage({ type: 'requestHeight' }, '*');
+                }
+            }, 500);
+        }
+
+        // Initialize SDK automatically
+        async function initSDK() {
+            try {
+                const iframe = document.getElementById('gameFrame');
+                tetris = new TetrisGameSDK(iframe);
+                
+                log('正在初始化 SDK...', 'info');
+                
+                await tetris.init();
+                isSdkReady = true;
+                
+                log('SDK 初始化成功！', 'success');
+                
+                // Set up event listeners
+                setupEventListeners();
+                
+                // Refresh initial state
+                refreshState();
+            } catch (error) {
+                log('SDK 初始化失败: ' + error.message, 'error');
+            }
+        }
+
+        // Movement functions
+        async function moveLeft() {
+            if (!isSdkReady) return;
+            try {
+                await tetris.moveLeft();
+            } catch (error) {
+                log('左移失败: ' + error.message, 'error');
+            }
+        }
+
+        async function moveRight() {
+            if (!isSdkReady) return;
+            try {
+                await tetris.moveRight();
+            } catch (error) {
+                log('右移失败: ' + error.message, 'error');
+            }
+        }
+
+        async function moveDown() {
+            if (!isSdkReady) return;
+            try {
+                await tetris.moveDown();
+            } catch (error) {
+                log('下落失败: ' + error.message, 'error');
+            }
+        }
+
+        async function hardDrop() {
+            if (!isSdkReady) return;
+            try {
+                await tetris.hardDrop();
+            } catch (error) {
+                log('硬落下失败: ' + error.message, 'error');
+            }
+        }
+
+        async function rotate() {
+            if (!isSdkReady) return;
+            try {
+                await tetris.rotate();
+            } catch (error) {
+                log('旋转失败: ' + error.message, 'error');
+            }
+        }
+
+        // Start game
+        async function startGame() {
+            if (!isSdkReady) return;
+            try {
+                await tetris.startGame();
+            } catch (error) {
+                log('开始游戏失败: ' + error.message, 'error');
+            }
+        }
+
+        // End game
+        async function endGame() {
+            if (!isSdkReady) return;
+            try {
+                await tetris.endGame();
+            } catch (error) {
+                log('结束游戏失败: ' + error.message, 'error');
+            }
+        }
+
+        // Pause game
+        async function pauseGame() {
+            if (!isSdkReady) return;
+            try {
+                await tetris.pauseGame();
+            } catch (error) {
+                log('暂停失败: ' + error.message, 'error');
+            }
+        }
+
+        // Refresh state display
+        async function refreshState() {
+            if (!isSdkReady) return;
+            
+            try {
+                const state = await tetris.getGameState();
+                
+                // Handle CAPTCHA display
+                const captchaSection = document.getElementById('captchaSection');
+                if (state.captchaRequired) {
+                    captchaSection.classList.add('active');
+                    currentCaptchaId = state.captchaId;
+                    document.getElementById('captchaInput').value = '';
+                    document.getElementById('captchaError').textContent = '';
+                    document.getElementById('captchaImage').src = tetris.getCaptchaImageUrl(state.captchaId);
+                    log('需要人机验证！', 'warning');
+                } else {
+                    captchaSection.classList.remove('active');
+                }
+            } catch (error) {
+                log('获取状态失败: ' + error.message, 'error');
+            }
+        }
+
+        // CAPTCHA functions
+        function refreshCaptcha() {
+            if (!currentCaptchaId) return;
+            document.getElementById('captchaImage').src = tetris.getCaptchaImageUrl(currentCaptchaId) + '&t=' + Date.now();
+        }
+
+        async function submitCaptcha() {
+            const code = document.getElementById('captchaInput').value.trim();
+            if (!code || code.length !== 4) {
+                document.getElementById('captchaError').textContent = '请输入4位验证码';
+                return;
+            }
+            
+            try {
+                const result = await tetris.submitCaptcha(currentCaptchaId, code);
+                if (result.success) {
+                    document.getElementById('captchaSection').classList.remove('active');
+                    log('验证码验证成功！', 'success');
+                    refreshState();
+                } else {
+                    document.getElementById('captchaError').textContent = '验证码错误，请重试';
+                    log('验证码验证失败', 'error');
+                }
+            } catch (error) {
+                document.getElementById('captchaError').textContent = error.message;
+                log('验证码验证失败: ' + error.message, 'error');
+            }
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // CAPTCHA required event
+            tetris.on('captchaRequired', (data) => {
+                refreshState();
+            });
+
+            // CAPTCHA verified event
+            tetris.on('captchaVerified', (data) => {
+                refreshState();
+            });
+        }
+
+        // Debug functions
+        let debugCaptchaId = null;
+
+        async function debugGetGameState() {
+            if (!isSdkReady) {
+                showDebugOutput({ error: 'SDK 未初始化' });
+                return;
+            }
+            
+            try {
+                const state = await tetris.getGameState();
+                showDebugOutput(state);
+                log('获取游戏状态成功', 'success');
+                
+                // 如果有验证码，显示验证码输入区域
+                const captchaSection = document.getElementById('debugCaptchaSection');
+                if (state.captchaRequired && state.captchaId) {
+                    debugCaptchaId = state.captchaId;
+                    captchaSection.style.display = 'block';
+                    document.getElementById('debugCaptchaInput').value = '';
+                    document.getElementById('debugCaptchaError').textContent = '';
+                } else {
+                    captchaSection.style.display = 'none';
+                    debugCaptchaId = null;
+                }
+            } catch (error) {
+                showDebugOutput({ error: error.message });
+                log('获取游戏状态失败: ' + error.message, 'error');
+            }
+        }
+
+        async function debugSubmitCaptcha() {
+            if (!isSdkReady) {
+                document.getElementById('debugCaptchaError').textContent = 'SDK 未初始化';
+                return;
+            }
+            
+            if (!debugCaptchaId) {
+                document.getElementById('debugCaptchaError').textContent = '没有待验证的验证码';
+                return;
+            }
+            
+            const code = document.getElementById('debugCaptchaInput').value.trim();
+            if (!code || code.length !== 4) {
+                document.getElementById('debugCaptchaError').textContent = '请输入4位验证码';
+                return;
+            }
+            
+            try {
+                const result = await tetris.submitCaptcha(debugCaptchaId, code);
+                if (result.success) {
+                    document.getElementById('debugCaptchaSection').style.display = 'none';
+                    document.getElementById('debugCaptchaError').textContent = '';
+                    debugCaptchaId = null;
+                    log('验证码验证成功！', 'success');
+                    
+                    // 自动刷新游戏状态
+                    setTimeout(() => debugGetGameState(), 500);
+                } else {
+                    document.getElementById('debugCaptchaError').textContent = '验证码错误，请重试';
+                    log('验证码验证失败', 'error');
+                }
+            } catch (error) {
+                document.getElementById('debugCaptchaError').textContent = error.message;
+                log('验证码验证失败: ' + error.message, 'error');
+            }
+        }
+
+        async function debugRefreshCaptcha() {
+            // 刷新游戏状态，重新获取验证码
+            await debugGetGameState();
+        }
+
+        function showDebugOutput(data) {
+            const debugOutput = document.getElementById('debugOutput');
+            const debugContent = document.getElementById('debugContent');
+            
+            debugOutput.style.display = 'block';
+            
+            // 清除之前的图片预览
+            const oldPreview = debugOutput.querySelector('.captcha-preview');
+            if (oldPreview) oldPreview.remove();
+            
+            // 如果有验证码 data URI，显示图片预览
+            if (data.captchaDataUri) {
+                const preview = document.createElement('div');
+                preview.className = 'captcha-preview';
+                preview.style.cssText = 'margin: 10px 0; padding: 10px; background: rgba(255,170,0,0.1); border: 1px solid rgba(255,170,0,0.3); border-radius: 6px;';
+                preview.innerHTML = `
+                    <div style="color: #ffaa00; font-weight: bold; margin-bottom: 8px;">🔐 验证码图片预览：</div>
+                    <img src="${data.captchaDataUri}" style="display: block; max-width: 100%; border: 2px solid #ffaa00; border-radius: 4px; background: white;" />
+                `;
+                debugContent.textContent = JSON.stringify(data, null, 2);
+                debugContent.insertAdjacentElement('beforebegin', preview);
+            } else {
+                debugContent.textContent = JSON.stringify(data, null, 2);
+            }
+        }
+
+        function clearDebugOutput() {
+            const debugOutput = document.getElementById('debugOutput');
+            const debugContent = document.getElementById('debugContent');
+            
+            // 清除图片预览
+            const oldPreview = debugOutput.querySelector('.captcha-preview');
+            if (oldPreview) oldPreview.remove();
+            
+            debugContent.textContent = '';
+            debugOutput.style.display = 'none';
+            
+            // 隐藏验证码输入区域
+            document.getElementById('debugCaptchaSection').style.display = 'none';
+            debugCaptchaId = null;
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (!isSdkReady) return;
+            
+            switch (e.key.toLowerCase()) {
+                case 'arrowleft': moveLeft(); break;
+                case 'arrowright': moveRight(); break;
+                case 'arrowdown': moveDown(); break;
+                case 'arrowup': rotate(); break;
+                case ' ': 
+                    e.preventDefault(); 
+                    hardDrop(); 
+                    break;
+                case 'enter': startGame(); break;
+                case 'escape': endGame(); break;
+                case 'p': pauseGame(); break;
+            }
+        });
+
+        // Auto-refresh state every 2 seconds
+        setInterval(() => {
+            if (isSdkReady) {
+                refreshState();
+            }
+        }, 2000);
+
+        // Auto-initialize SDK on page load
+        window.addEventListener('load', () => {
+            // 先设置 iframe 高度监听
+            setupIframeHeightListener();
+            
+            setTimeout(() => {
+                initSDK();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
